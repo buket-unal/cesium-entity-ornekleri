@@ -1,20 +1,31 @@
 "use strict";
-// main branch: tüm örneklerin çıktığı ortak başlangıç sahnesi.
-const viewer = Ortak.olustur();
-Ortak.baslik(
-  "Başlangıç sahnesi",
-  "Bu ortak başlangıç branch'idir. Her Entity ConstructorOptions özelliği kendi branch'inde (cesium/<kullanici-adi>/<ozellik-adi>) bu sahnenin üzerine kurulur.",
-);
-
-const nokta = viewer.entities.add({
-  name: "Kocaeli Üniversitesi",
-  position: Ortak.konum(),
-  point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: { text: "Başlangıç", pixelOffset: new Cesium.Cartesian2(0, -24), font: "18px sans-serif" },
-});
-
-Ortak.grup("Kontrol");
-Ortak.eylem("Sahne", "", "Bir özelliğin örneğini görmek için o özelliğin branch'ine geç (git checkout).", [
-  ["Noktayı seç", () => { viewer.selectedEntity = nokta; }],
-  ["Konumu yaz", () => `Merkez: ${Ortak.derece(nokta.position.getValue(viewer.clock.currentTime))}`],
-]);
+// rectangle: enlem/boylam sınırlarıyla tanımlanan dikdörtgen alan.
+const O = Ortak;
+const viewer = O.olustur({ kamera: { dLat: -0.02, h: 2000, pitch: -40 } });
+O.baslik("rectangle", "RectangleGraphics. Batı-güney-doğu-kuzey sınırlarıyla (Rectangle) tanımlanan alan. Harita üstü bölge, görüntü yerleştirme, ızgara hücresi gibi kullanımlar.");
+const { lon, lat } = O.MERKEZ;
+const r = (b, g, d, k) => Cesium.Rectangle.fromDegrees(lon + b, lat + g, lon + d, lat + k);
+const e = viewer.entities.add({ name: "Dikdörtgen", rectangle: { coordinates: r(-0.01, -0.006, 0.01, 0.006), material: Cesium.Color.RED.withAlpha(0.6) } });
+const c = e.rectangle;
+O.grup("Geometri");
+O.ayar(c, "show", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "coordinates", "Property | Rectangle", "Rectangle.fromDegrees(batı, güney, doğu, kuzey).", [["*0.02° × 0.012°", r(-0.01, -0.006, 0.01, 0.006)], ["Küçük kare", r(-0.003, -0.003, 0.003, 0.003)], ["Uzun şerit", r(-0.02, -0.001, 0.02, 0.001)]]);
+O.ayar(c, "height", "Property | number", "", [["*undefined (zemin)", undefined], ["300", 300]]);
+O.yukseklikRefAyar(c);
+O.ayar(c, "extrudedHeight", "Property | number", "", [["*undefined", undefined], ["400", 400], ["1000", 1000]]);
+O.yukseklikRefAyar(c, "extrudedHeightReference", "extrudedHeight'ın neye göre ölçüleceği.");
+O.ayar(c, "rotation", "Property | number", "Dikdörtgenin merkez etrafında dönüşü (kuzeyden saat yönünün tersine, radyan).", [["*0", 0], ["30°", Math.PI / 6], ["90°", Math.PI / 2]]);
+O.ayar(c, "stRotation", "Property | number", "Yalnızca dokunun dönüşü; geometri dönmez. Image malzemesiyle dene.", [["*0", 0], ["45°", Math.PI / 4], ["180°", Math.PI]]);
+O.ayar(c, "granularity", "Property | number", "", [["*RADIANS_PER_DEGREE", Cesium.Math.RADIANS_PER_DEGREE], ["0.0001", 0.0001]]);
+O.grup("Görünüm");
+O.ayar(c, "fill", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "material", "MaterialProperty | Color", "", O.malzemeler("Color.RED (alfa 0.6)"));
+O.ayar(c, "outline", "Property | boolean", "height/extrudedHeight verilmişse görünür.", O.evetHayir(false));
+O.ayar(c, "outlineColor", "Property | Color", "", [["*BLACK", Cesium.Color.BLACK], ["YELLOW", Cesium.Color.YELLOW]]);
+O.ayar(c, "outlineWidth", "Property | number", "Çoğu tarayıcıda 1'den kalın çizilmez.", [["*1", 1], ["4", 4]]);
+O.golgeAyar(c);
+O.mesafeAyar(c);
+O.grup("Zemine çizim (height undefined iken)");
+O.siniflandirmaAyar(c);
+viewer.entities.add({ rectangle: { coordinates: r(0, -0.012, 0.015, 0), material: Cesium.Color.CYAN.withAlpha(0.8), zIndex: 1 } });
+O.ayar(c, "zIndex", "Property | number", "Mavi dikdörtgenin zIndex'i 1; büyük olan üstte.", [["*0", 0], ["2", 2]]);
