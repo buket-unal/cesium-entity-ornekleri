@@ -1,20 +1,34 @@
 "use strict";
-// main branch: tüm örneklerin çıktığı ortak başlangıç sahnesi.
-const viewer = Ortak.olustur();
-Ortak.baslik(
-  "Başlangıç sahnesi",
-  "Bu ortak başlangıç branch'idir. Her Entity ConstructorOptions özelliği kendi branch'inde (cesium/<kullanici-adi>/<ozellik-adi>) bu sahnenin üzerine kurulur.",
-);
+// availability: entity'nin hangi zaman aralıklarında var olduğunu belirler.
+const O = Ortak;
+const viewer = O.olustur({ zaman: 60 });
+O.baslik("availability", "TimeIntervalCollection. Entity yalnızca bu aralıklardaki zamanlarda geçerlidir ve çizilir. undefined ise her zaman vardır. Alttaki zaman çubuğunu izle (60 sn döngü).");
 
-const nokta = viewer.entities.add({
-  name: "Kocaeli Üniversitesi",
-  position: Ortak.konum(),
-  point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: { text: "Başlangıç", pixelOffset: new Cesium.Cartesian2(0, -24), font: "18px sans-serif" },
+const aralik = (...parcalar) =>
+  new Cesium.TimeIntervalCollection(parcalar.map(([b, s]) => new Cesium.TimeInterval({ start: O.sn(b), stop: O.sn(s) })));
+
+const ucak = viewer.entities.add({
+  name: "Görev penceresi olan İHA",
+  position: O.konum(0, 0, 300),
+  point: { pixelSize: 20, color: Cesium.Color.LIME, outlineColor: Cesium.Color.BLACK, outlineWidth: 2 },
+  label: { text: "Görünür", pixelOffset: new Cesium.Cartesian2(0, -28), showBackground: true },
+  availability: aralik([10, 40]),
 });
+O.izle("Geçen süre", () => `${O.gecen().toFixed(1)} sn`);
+O.izle("isAvailable(şimdi)", () => ucak.isAvailable(viewer.clock.currentTime));
+O.izle("availability", () => (ucak.availability ? ucak.availability.length + " aralık" : "undefined"));
 
-Ortak.grup("Kontrol");
-Ortak.eylem("Sahne", "", "Bir özelliğin örneğini görmek için o özelliğin branch'ine geç (git checkout).", [
-  ["Noktayı seç", () => { viewer.selectedEntity = nokta; }],
-  ["Konumu yaz", () => `Merkez: ${Ortak.derece(nokta.position.getValue(viewer.clock.currentTime))}`],
+O.grup("availability");
+O.ayar(ucak, "availability", "TimeIntervalCollection", "Aralıklar saniye cinsinden saat başlangıcına göredir. Aralık dışında nokta kaybolur ve isAvailable false olur.", [
+  ["undefined (her zaman)", undefined],
+  ["*10–40 sn", aralik([10, 40])],
+  ["0–15 sn ve 30–45 sn", aralik([0, 15], [30, 45])],
+  ["50–55 sn (kısa pencere)", aralik([50, 55])],
+]);
+O.eylem("Saat", "", "Saati belirli bir ana taşıyıp etkisini anında gör.", [
+  ["0. sn", () => { viewer.clock.currentTime = O.sn(0); }],
+  ["20. sn", () => { viewer.clock.currentTime = O.sn(20); }],
+  ["35. sn", () => { viewer.clock.currentTime = O.sn(35); }],
+  ["52. sn", () => { viewer.clock.currentTime = O.sn(52); }],
+  ["Durdur / Başlat", () => { viewer.clock.shouldAnimate = !viewer.clock.shouldAnimate; return `shouldAnimate = ${viewer.clock.shouldAnimate}`; }],
 ]);
