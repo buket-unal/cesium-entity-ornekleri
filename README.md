@@ -1,61 +1,37 @@
-# CesiumJS Entity ConstructorOptions incelemesi
+# `viewFrom`
 
-[Entity.ConstructorOptions](https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions) içindeki 28 özelliğin her biri ayrı bir branch'te, çalışan bir CesiumJS örneğiyle incelendi. Grafik türlerinde (billboard, box, polyline...) o türün kendi ConstructorOptions'larındaki seçeneklerin tamamı denendi. Görsel etkisi olmayan özellikler (id, availability, parent, properties...) panel ve konsol çıktısıyla gösterildi.
+**Branch:** `cesium/buket-unal/viewFrom` · Entity.ConstructorOptions özelliği
 
-CesiumJS sürümü: 1.147.0 (jsDelivr CDN). Cesium ion token'ı gerekmez.
+## Açıklama
 
-## Branch'ler
+Property | Cartesian3. viewer.trackedEntity ile takip başladığında kameranın entity'ye göre (doğu, kuzey, yukarı metre) duracağı ilk konum. Takip başladıktan sonra kamerayı fareyle serbestçe çevirebilirsin.
 
-Hepsi bu `main` branch'inden açıldı ve `cesium/buket-unal/<ozellik-adi>` biçiminde adlandırıldı. Her branch'in README'sinde açıklama, çalıştırma adımları, denenen değerler ve sonuç var.
+Kaynak: [Entity.ConstructorOptions](https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions)
 
-| Özellik | Kısaca |
-|---|---|
-| [`id`](../../tree/cesium/buket-unal/id) | Entity'nin koleksiyon içindeki benzersiz kimliği (string). |
-| [`name`](../../tree/cesium/buket-unal/name) | Kullanıcıya gösterilen okunabilir ad (string). |
-| [`availability`](../../tree/cesium/buket-unal/availability) | TimeIntervalCollection. |
-| [`show`](../../tree/cesium/buket-unal/show) | boolean (varsayılan true). |
-| [`trackingReferenceFrame`](../../tree/cesium/buket-unal/trackingReferenceFrame) | TrackingReferenceFrame (varsayılan AUTODETECT). |
-| [`description`](../../tree/cesium/buket-unal/description) | Property \| string. |
-| [`position`](../../tree/cesium/buket-unal/position) | PositionProperty \| Cartesian3 \| CallbackPositionProperty. |
-| [`orientation`](../../tree/cesium/buket-unal/orientation) | Property \| Quaternion. |
-| [`viewFrom`](../../tree/cesium/buket-unal/viewFrom) | Property \| Cartesian3. |
-| [`parent`](../../tree/cesium/buket-unal/parent) | Entity. |
-| [`billboard`](../../tree/cesium/buket-unal/billboard) | BillboardGraphics. |
-| [`box`](../../tree/cesium/buket-unal/box) | BoxGraphics. |
-| [`corridor`](../../tree/cesium/buket-unal/corridor) | CorridorGraphics. |
-| [`cylinder`](../../tree/cesium/buket-unal/cylinder) | CylinderGraphics. |
-| [`ellipse`](../../tree/cesium/buket-unal/ellipse) | EllipseGraphics. |
-| [`ellipsoid`](../../tree/cesium/buket-unal/ellipsoid) | EllipsoidGraphics. |
-| [`label`](../../tree/cesium/buket-unal/label) | LabelGraphics. |
-| [`model`](../../tree/cesium/buket-unal/model) | ModelGraphics. |
-| [`tileset`](../../tree/cesium/buket-unal/tileset) | Cesium3DTilesetGraphics. |
-| [`path`](../../tree/cesium/buket-unal/path) | PathGraphics. |
-| [`plane`](../../tree/cesium/buket-unal/plane) | PlaneGraphics. |
-| [`point`](../../tree/cesium/buket-unal/point) | PointGraphics. |
-| [`polygon`](../../tree/cesium/buket-unal/polygon) | PolygonGraphics. |
-| [`polyline`](../../tree/cesium/buket-unal/polyline) | PolylineGraphics. |
-| [`properties`](../../tree/cesium/buket-unal/properties) | PropertyBag \| Object. |
-| [`polylineVolume`](../../tree/cesium/buket-unal/polylineVolume) | PolylineVolumeGraphics. |
-| [`rectangle`](../../tree/cesium/buket-unal/rectangle) | RectangleGraphics. |
-| [`wall`](../../tree/cesium/buket-unal/wall) | WallGraphics. |
+## Ne zaman kullanılır
+
+Takip edilen nesneye kameranın hangi açıdan bakmaya başlayacağını belirlemek için.
 
 ## Çalıştırma
 
 ```bash
-git checkout cesium/buket-unal/polyline   # istediğin özellik
+git clone https://github.com/buket-unal/cesium-entity-ornekleri.git
+cd cesium-entity-ornekleri
+git checkout cesium/buket-unal/viewFrom
 python3 -m http.server 8000
 ```
 
-Ardından `http://localhost:8000`. `main` branch'i yalnızca ortak başlangıç sahnesini gösterir.
+Tarayıcıda `http://localhost:8000` adresini aç. Sağdaki panelden değerleri değiştir; her değişiklik alttaki **Çıktı** listesine ve tarayıcı konsoluna yazılır. Cesium ion hesabı ya da token gerekmez (harita OpenStreetMap'ten gelir). Sayfa `file://` ile açılırsa model ve tileset yüklenmez, bu yüzden yerel sunucu gerekir.
 
-## Yapı
+## Denenen değerler ve sonuçlar
 
-```
-index.html       sayfa iskeleti (Cesium CDN'den yüklenir)
-css/stil.css     panel görünümü
-js/ortak.js      tüm örneklerin kullandığı yardımcılar (viewer, panel, hazır değer listeleri)
-js/ornek.js      her branch'te o özelliğin örneği
-veri/            örnek model (Cesium_Air.glb), 3D Tiles verisi, resim
-```
+| Seçenek | Tür | Denenen değerler | Gözlenen etki |
+|---|---|---|---|
+| `viewFrom` | Property \| Cartesian3 | (-300, -300, 200) güney-batı arka · (0, 0, 1500) tam tepeden · (500, 0, 0) doğu yanı · (0, 60, 15) çok yakın kuzey · undefined | Her seçimden sonra takip yeniden başlatılır ki yeni ofset uygulanabilsin. undefined iken Cesium kendi varsayılan uzaklığını hesaplar. |
+| `Kamera` | - | Takibi bırak · Takip et | Değer değiştirildi; etkisi sahnede doğrudan görülür. |
 
-Örnek veriler CesiumGS/cesium deposundan alınmıştır (Apache 2.0).
+## Sonuç
+
+Her ofset, takip başladığında kamerayı farklı konuma koydu (arkadan, tepeden, yandan).
+
+Dosyalar: `js/ornek.js` (bu özelliğin örneği), `js/ortak.js` ve `css/stil.css` (main'den gelen ortak altyapı).
