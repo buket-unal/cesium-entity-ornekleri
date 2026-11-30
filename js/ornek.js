@@ -1,20 +1,30 @@
 "use strict";
-// main branch: tüm örneklerin çıktığı ortak başlangıç sahnesi.
-const viewer = Ortak.olustur();
-Ortak.baslik(
-  "Başlangıç sahnesi",
-  "Bu ortak başlangıç branch'idir. Her Entity ConstructorOptions özelliği kendi branch'inde (cesium/<kullanici-adi>/<ozellik-adi>) bu sahnenin üzerine kurulur.",
-);
-
-const nokta = viewer.entities.add({
-  name: "Kocaeli Üniversitesi",
-  position: Ortak.konum(),
-  point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: { text: "Başlangıç", pixelOffset: new Cesium.Cartesian2(0, -24), font: "18px sans-serif" },
-});
-
-Ortak.grup("Kontrol");
-Ortak.eylem("Sahne", "", "Bir özelliğin örneğini görmek için o özelliğin branch'ine geç (git checkout).", [
-  ["Noktayı seç", () => { viewer.selectedEntity = nokta; }],
-  ["Konumu yaz", () => `Merkez: ${Ortak.derece(nokta.position.getValue(viewer.clock.currentTime))}`],
-]);
+// corridor: bir çizgi boyunca belirli genişlikte uzanan şerit (yol, koridor).
+const O = Ortak;
+const viewer = O.olustur({ kamera: { dLat: -0.02, h: 2000, pitch: -40 } });
+O.baslik("corridor", "CorridorGraphics. Verilen noktalar boyunca width genişliğinde şerit. Yükseklik verilmezse zemine çizilir; extrudedHeight ile hacimli olur. Uçuş koridoru, yol gibi alanlar için.");
+const yol = O.konumlar([[-0.015, -0.005], [-0.005, 0.004], [0.004, -0.004], [0.015, 0.005]]);
+const e = viewer.entities.add({ name: "Koridor", corridor: { positions: yol, width: 300, material: Cesium.Color.RED.withAlpha(0.6) } });
+const c = e.corridor;
+O.grup("Geometri");
+O.ayar(c, "show", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "positions", "Property | Cartesian3[]", "Koridorun orta çizgisi.", [["*4 noktalı zikzak", yol], ["2 noktalı düz", O.konumlar([[-0.015, 0], [0.015, 0]])], ["Keskin dönüşlü", O.konumlar([[-0.012, -0.006], [0, 0.006], [0.012, -0.006]])]]);
+O.ayar(c, "width", "Property | number", "Metre cinsinden genişlik.", [["100", 100], ["*300", 300], ["800", 800]]);
+O.ayar(c, "cornerType", "Property | CornerType", "Dönüşlerde köşe şekli. ROUNDED yuvarlak, MITERED sivri, BEVELED kesik.", O.enumSec(Cesium.CornerType, "ROUNDED"));
+O.ayar(c, "height", "Property | number", "Elipsoide göre yükseklik (m). Verilince koridor zeminden ayrılır; classificationType ve zIndex etkisizleşir.", [["*undefined (zemin)", undefined], ["0", 0], ["300", 300]]);
+O.yukseklikRefAyar(c);
+O.ayar(c, "extrudedHeight", "Property | number", "Hacim için ikinci yüzey yüksekliği.", [["*undefined", undefined], ["400", 400], ["1000", 1000]]);
+O.yukseklikRefAyar(c, "extrudedHeightReference", "extrudedHeight'ın neye göre ölçüleceği.");
+O.ayar(c, "granularity", "Property | number", "Noktalar arası açısal örnekleme (radyan). Büyük değer = kaba geometri. Fark, yuvarlak köşelerde belirgindir.", [["*RADIANS_PER_DEGREE (varsayılan)", Cesium.Math.RADIANS_PER_DEGREE], ["0.0001 (ince)", 0.0001], ["0.01 (kaba)", 0.01]]);
+O.grup("Görünüm");
+O.ayar(c, "fill", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "material", "MaterialProperty | Color", "", O.malzemeler("Color.RED (alfa 0.6)"));
+O.ayar(c, "outline", "Property | boolean", "Kenar çizgisi yalnızca height ya da extrudedHeight verilmişse çizilir.", O.evetHayir(false));
+O.ayar(c, "outlineColor", "Property | Color", "", [["*BLACK", Cesium.Color.BLACK], ["YELLOW", Cesium.Color.YELLOW]]);
+O.ayar(c, "outlineWidth", "Property | number", "Çoğu tarayıcıda 1'den kalın çizilmez.", [["*1", 1], ["4", 4]]);
+O.golgeAyar(c);
+O.mesafeAyar(c);
+O.grup("Zemine çizim (height undefined iken)");
+O.siniflandirmaAyar(c);
+const ikinci = viewer.entities.add({ corridor: { positions: O.konumlar([[0, -0.012], [0, 0.012]]), width: 500, material: Cesium.Color.CYAN.withAlpha(0.8), zIndex: 1 } });
+O.ayar(c, "zIndex", "Property | number", "Zemine çizilen iki koridor üst üste gelince büyük zIndex üstte görünür. Mavi koridorun zIndex'i 1.", [["*0", 0], ["2", 2]]);
