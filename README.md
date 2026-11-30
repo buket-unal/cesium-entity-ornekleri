@@ -1,61 +1,44 @@
-# CesiumJS Entity ConstructorOptions incelemesi
+# `path`
 
-[Entity.ConstructorOptions](https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions) içindeki 28 özelliğin her biri ayrı bir branch'te, çalışan bir CesiumJS örneğiyle incelendi. Grafik türlerinde (billboard, box, polyline...) o türün kendi ConstructorOptions'larındaki seçeneklerin tamamı denendi. Görsel etkisi olmayan özellikler (id, availability, parent, properties...) panel ve konsol çıktısıyla gösterildi.
+**Branch:** `cesium/buket-unal/path` · Entity.ConstructorOptions özelliği
 
-CesiumJS sürümü: 1.147.0 (jsDelivr CDN). Cesium ion token'ı gerekmez.
+## Açıklama
 
-## Branch'ler
+PathGraphics. Konumu zamana bağlı (SampledPositionProperty gibi) olan entity'nin izini çizer. leadTime ileriyi, trailTime geçmişi gösterir. Uçuş rotası gösterimi için.
 
-Hepsi bu `main` branch'inden açıldı ve `cesium/buket-unal/<ozellik-adi>` biçiminde adlandırıldı. Her branch'in README'sinde açıklama, çalıştırma adımları, denenen değerler ve sonuç var.
+Kaynak: [PathGraphics.ConstructorOptions](https://cesium.com/learn/cesiumjs/ref-doc/PathGraphics.html#.ConstructorOptions). Bu branch'te oradaki seçeneklerin tamamı denendi.
 
-| Özellik | Kısaca |
-|---|---|
-| [`id`](../../tree/cesium/buket-unal/id) | Entity'nin koleksiyon içindeki benzersiz kimliği (string). |
-| [`name`](../../tree/cesium/buket-unal/name) | Kullanıcıya gösterilen okunabilir ad (string). |
-| [`availability`](../../tree/cesium/buket-unal/availability) | TimeIntervalCollection. |
-| [`show`](../../tree/cesium/buket-unal/show) | boolean (varsayılan true). |
-| [`trackingReferenceFrame`](../../tree/cesium/buket-unal/trackingReferenceFrame) | TrackingReferenceFrame (varsayılan AUTODETECT). |
-| [`description`](../../tree/cesium/buket-unal/description) | Property \| string. |
-| [`position`](../../tree/cesium/buket-unal/position) | PositionProperty \| Cartesian3 \| CallbackPositionProperty. |
-| [`orientation`](../../tree/cesium/buket-unal/orientation) | Property \| Quaternion. |
-| [`viewFrom`](../../tree/cesium/buket-unal/viewFrom) | Property \| Cartesian3. |
-| [`parent`](../../tree/cesium/buket-unal/parent) | Entity. |
-| [`billboard`](../../tree/cesium/buket-unal/billboard) | BillboardGraphics. |
-| [`box`](../../tree/cesium/buket-unal/box) | BoxGraphics. |
-| [`corridor`](../../tree/cesium/buket-unal/corridor) | CorridorGraphics. |
-| [`cylinder`](../../tree/cesium/buket-unal/cylinder) | CylinderGraphics. |
-| [`ellipse`](../../tree/cesium/buket-unal/ellipse) | EllipseGraphics. |
-| [`ellipsoid`](../../tree/cesium/buket-unal/ellipsoid) | EllipsoidGraphics. |
-| [`label`](../../tree/cesium/buket-unal/label) | LabelGraphics. |
-| [`model`](../../tree/cesium/buket-unal/model) | ModelGraphics. |
-| [`tileset`](../../tree/cesium/buket-unal/tileset) | Cesium3DTilesetGraphics. |
-| [`path`](../../tree/cesium/buket-unal/path) | PathGraphics. |
-| [`plane`](../../tree/cesium/buket-unal/plane) | PlaneGraphics. |
-| [`point`](../../tree/cesium/buket-unal/point) | PointGraphics. |
-| [`polygon`](../../tree/cesium/buket-unal/polygon) | PolygonGraphics. |
-| [`polyline`](../../tree/cesium/buket-unal/polyline) | PolylineGraphics. |
-| [`properties`](../../tree/cesium/buket-unal/properties) | PropertyBag \| Object. |
-| [`polylineVolume`](../../tree/cesium/buket-unal/polylineVolume) | PolylineVolumeGraphics. |
-| [`rectangle`](../../tree/cesium/buket-unal/rectangle) | RectangleGraphics. |
-| [`wall`](../../tree/cesium/buket-unal/wall) | WallGraphics. |
+## Ne zaman kullanılır
+
+Hareketli bir nesnenin geçtiği/geçeceği rotayı göstermek için.
 
 ## Çalıştırma
 
 ```bash
-git checkout cesium/buket-unal/polyline   # istediğin özellik
+git clone https://github.com/buket-unal/cesium-entity-ornekleri.git
+cd cesium-entity-ornekleri
+git checkout cesium/buket-unal/path
 python3 -m http.server 8000
 ```
 
-Ardından `http://localhost:8000`. `main` branch'i yalnızca ortak başlangıç sahnesini gösterir.
+Tarayıcıda `http://localhost:8000` adresini aç. Sağdaki panelden değerleri değiştir; her değişiklik alttaki **Çıktı** listesine ve tarayıcı konsoluna yazılır. Cesium ion hesabı ya da token gerekmez (harita OpenStreetMap'ten gelir). Sayfa `file://` ile açılırsa model ve tileset yüklenmez, bu yüzden yerel sunucu gerekir.
 
-## Yapı
+## Denenen değerler ve sonuçlar
 
-```
-index.html       sayfa iskeleti (Cesium CDN'den yüklenir)
-css/stil.css     panel görünümü
-js/ortak.js      tüm örneklerin kullandığı yardımcılar (viewer, panel, hazır değer listeleri)
-js/ornek.js      her branch'te o özelliğin örneği
-veri/            örnek model (Cesium_Air.glb), 3D Tiles verisi, resim
-```
+| Seçenek | Tür | Denenen değerler | Gözlenen etki |
+|---|---|---|---|
+| `show` | Property \| boolean | true (varsayılan) · false | false olunca bu grafik çizilmez; entity koleksiyonda ve diğer grafikleri yerinde kalır. |
+| `leadTime` | Property \| number | 0 · 30 · 120 (tüm rota) | Şimdiden ileriye kaç saniyelik yol çizilsin. |
+| `trailTime` | Property \| number | 10 · 60 · 120 | Geride kaç saniyelik iz kalsın. |
+| `width` | Property \| number | 1 · 3 · 10 | Piksel genişlik. |
+| `resolution` | Property \| number | 1 · 60 (varsayılan) · 20 | Yol örnekleme adımı (sn). Büyük değer köşeli rota. |
+| `material` | MaterialProperty \| Color | YELLOW · PolylineGlow · PolylineOutline · PolylineDash · Composite (0–60 kırmızı, 60–120 yeşil) | Polyline malzemeleri kullanılır. |
+| `materialMode` | Property \| PathMode | WHOLE (varsayılan) · PORTIONS | WHOLE: tüm yola o anki tek malzeme uygulanır. PORTIONS: zamana bağlı malzemede her parça kendi zamanının rengini alır. Önce material'da Composite seç, leadTime/trailTime'ı 120 yap. |
+| `relativeTo` | Property \| string | undefined (FIXED) · 'FIXED' · 'INERTIAL' · 'lider' (entity id) | Yolun hangi çerçevede çizileceği. 'lider' verilince yol, doğuya giden mavi noktaya göre çizilir (ona göre bağıl hareket). |
+| `distanceDisplayCondition` | Property \| DistanceDisplayCondition | undefined (varsayılan: her mesafede) · 0–2 km (yakınlaşınca görünür) · 0–20 km · 5–50 km (uzaklaşınca görünür) | Kameranın nesneye uzaklığı bu aralıktaysa nesne çizilir. Fare tekerleğiyle yakınlaşıp uzaklaşarak dene. |
 
-Örnek veriler CesiumGS/cesium deposundan alınmıştır (Apache 2.0).
+## Sonuç
+
+PathGraphics'in tüm ConstructorOptions seçenekleri panelden tek tek değiştirildi ve yukarıdaki tablodaki etkiler gözlendi. Görsel seçenekler (boyut, renk, malzeme, yükseklik) sahneyi anında değiştirdi; mesafeye bağlı seçenekler (distanceDisplayCondition, *ByDistance) yalnızca kamera yakınlaşıp uzaklaşınca fark edildi; outlineWidth gibi bazı seçenekler WebGL kısıtı nedeniyle çoğu tarayıcıda görünür fark üretmedi.
+
+Dosyalar: `js/ornek.js` (bu özelliğin örneği), `js/ortak.js` ve `css/stil.css` (main'den gelen ortak altyapı).
