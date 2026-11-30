@@ -1,20 +1,26 @@
 "use strict";
-// main branch: tüm örneklerin çıktığı ortak başlangıç sahnesi.
-const viewer = Ortak.olustur();
-Ortak.baslik(
-  "Başlangıç sahnesi",
-  "Bu ortak başlangıç branch'idir. Her Entity ConstructorOptions özelliği kendi branch'inde (cesium/<kullanici-adi>/<ozellik-adi>) bu sahnenin üzerine kurulur.",
-);
+// description: entity seçildiğinde InfoBox'ta gösterilen HTML açıklama.
+const O = Ortak;
+const viewer = O.olustur({ zaman: 60 });
+O.baslik("description", "Property | string. Entity seçildiğinde sağ üstteki bilgi kutusunda (InfoBox) gösterilen HTML metni. Zamana bağlı Property de olabilir.");
 
-const nokta = viewer.entities.add({
-  name: "Kocaeli Üniversitesi",
-  position: Ortak.konum(),
-  point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: { text: "Başlangıç", pixelOffset: new Cesium.Cartesian2(0, -24), font: "18px sans-serif" },
+const e = viewer.entities.add({
+  name: "Hakem sunucusu hedefi",
+  position: O.konum(0, 0, 100),
+  point: { pixelSize: 20, color: Cesium.Color.ORANGE },
+  description: "Düz metin açıklama.",
 });
+viewer.selectedEntity = e;
+const yenile = () => { viewer.selectedEntity = undefined; viewer.selectedEntity = e; };
 
-Ortak.grup("Kontrol");
-Ortak.eylem("Sahne", "", "Bir özelliğin örneğini görmek için o özelliğin branch'ine geç (git checkout).", [
-  ["Noktayı seç", () => { viewer.selectedEntity = nokta; }],
-  ["Konumu yaz", () => `Merkez: ${Ortak.derece(nokta.position.getValue(viewer.clock.currentTime))}`],
-]);
+O.grup("description");
+O.ayar(e, "description", "Property | string", "Her seçenekten sonra kutu yeniden açılır. undefined olunca kutu boş başlık olarak kalır.", [
+  ["*Düz metin", "Düz metin açıklama."],
+  ["HTML tablo", `<table class="cesium-infoBox-defaultTable"><tbody>
+    <tr><th>Takım</th><td>KOUSTECH</td></tr>
+    <tr><th>İrtifa</th><td>100 m</td></tr>
+    <tr><th>Durum</th><td style="color:lime">Aktif</td></tr></tbody></table>`],
+  ["Bağlantı ve resim", `<p>Ayrıntı: <a href="https://cesium.com" target="_blank">cesium.com</a></p><img src="veri/kou.png" width="96">`],
+  ["CallbackProperty (zamana bağlı)", new Cesium.CallbackProperty((t) => `<p>Saat başından beri <b>${O.gecen(t).toFixed(0)} sn</b> geçti.</p>`, false)],
+  ["undefined", undefined],
+], yenile);
