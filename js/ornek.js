@@ -1,20 +1,21 @@
 "use strict";
-// main branch: tüm örneklerin çıktığı ortak başlangıç sahnesi.
-const viewer = Ortak.olustur();
-Ortak.baslik(
-  "Başlangıç sahnesi",
-  "Bu ortak başlangıç branch'idir. Her Entity ConstructorOptions özelliği kendi branch'inde (cesium/<kullanici-adi>/<ozellik-adi>) bu sahnenin üzerine kurulur.",
-);
-
-const nokta = viewer.entities.add({
-  name: "Kocaeli Üniversitesi",
-  position: Ortak.konum(),
-  point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: { text: "Başlangıç", pixelOffset: new Cesium.Cartesian2(0, -24), font: "18px sans-serif" },
-});
-
-Ortak.grup("Kontrol");
-Ortak.eylem("Sahne", "", "Bir özelliğin örneğini görmek için o özelliğin branch'ine geç (git checkout).", [
-  ["Noktayı seç", () => { viewer.selectedEntity = nokta; }],
-  ["Konumu yaz", () => `Merkez: ${Ortak.derece(nokta.position.getValue(viewer.clock.currentTime))}`],
-]);
+// wall: noktalar boyunca yerden yükselen duvar.
+const O = Ortak;
+const viewer = O.olustur({ kamera: { dLat: -0.02, h: 1500, pitch: -30 } });
+O.baslik("wall", "WallGraphics. Noktalar boyunca alt ve üst yükseklik arasında uzanan dikey yüzey. Sınır, çit, geofence görselleştirme için.");
+const yol = O.konumlar([[-0.012, -0.004, 400], [-0.004, 0.004, 400], [0.004, -0.004, 400], [0.012, 0.004, 400]]);
+const e = viewer.entities.add({ name: "Duvar", wall: { positions: yol, material: Cesium.Color.RED.withAlpha(0.6), outlineColor: Cesium.Color.BLACK } });
+const c = e.wall;
+O.grup("WallGraphics");
+O.ayar(c, "show", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "positions", "Property | Cartesian3[]", "Duvarın üst kenarı bu noktaların yüksekliklerinden gelir (maximumHeights verilmezse).", [["*Zikzak (400 m)", yol], ["Kapalı kare (geofence)", O.konumlar([[-0.008, -0.005, 300], [0.008, -0.005, 300], [0.008, 0.005, 300], [-0.008, 0.005, 300], [-0.008, -0.005, 300]])], ["Basamaklı yükseklik", O.konumlar([[-0.012, 0, 100], [-0.004, 0, 300], [0.004, 0, 600], [0.012, 0, 900]])]]);
+O.ayar(c, "maximumHeights", "Property | number[]", "Her nokta için üst yükseklik. Dizi uzunluğu positions ile aynı olmalı, bu yüzden seçince positions zikzağa döner.", [["*undefined", undefined], ["[200, 600, 200, 600]", [200, 600, 200, 600]]], () => { c.positions = yol; });
+O.ayar(c, "minimumHeights", "Property | number[]", "Her nokta için alt yükseklik. undefined → zemin (0).", [["*undefined", undefined], ["[100, 100, 100, 100]", [100, 100, 100, 100]], ["[0, 300, 0, 300]", [0, 300, 0, 300]]], () => { c.positions = yol; });
+O.ayar(c, "granularity", "Property | number", "", [["*RADIANS_PER_DEGREE", Cesium.Math.RADIANS_PER_DEGREE], ["0.001", 0.001]]);
+O.ayar(c, "fill", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "material", "MaterialProperty | Color", "", O.malzemeler("Color.RED (alfa 0.6)"));
+O.ayar(c, "outline", "Property | boolean", "", O.evetHayir(false));
+O.ayar(c, "outlineColor", "Property | Color", "", [["*BLACK", Cesium.Color.BLACK], ["YELLOW", Cesium.Color.YELLOW]]);
+O.ayar(c, "outlineWidth", "Property | number", "Çoğu tarayıcıda 1'den kalın çizilmez.", [["*1", 1], ["4", 4]]);
+O.golgeAyar(c);
+O.mesafeAyar(c);
