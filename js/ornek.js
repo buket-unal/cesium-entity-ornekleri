@@ -1,20 +1,21 @@
 "use strict";
-// main branch: tüm örneklerin çıktığı ortak başlangıç sahnesi.
-const viewer = Ortak.olustur();
-Ortak.baslik(
-  "Başlangıç sahnesi",
-  "Bu ortak başlangıç branch'idir. Her Entity ConstructorOptions özelliği kendi branch'inde (cesium/<kullanici-adi>/<ozellik-adi>) bu sahnenin üzerine kurulur.",
-);
-
-const nokta = viewer.entities.add({
-  name: "Kocaeli Üniversitesi",
-  position: Ortak.konum(),
-  point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: { text: "Başlangıç", pixelOffset: new Cesium.Cartesian2(0, -24), font: "18px sans-serif" },
-});
-
-Ortak.grup("Kontrol");
-Ortak.eylem("Sahne", "", "Bir özelliğin örneğini görmek için o özelliğin branch'ine geç (git checkout).", [
-  ["Noktayı seç", () => { viewer.selectedEntity = nokta; }],
-  ["Konumu yaz", () => `Merkez: ${Ortak.derece(nokta.position.getValue(viewer.clock.currentTime))}`],
-]);
+// point: konumda sabit piksel boyutlu nokta.
+const O = Ortak;
+const viewer = O.olustur({ kamera: { dLat: -0.01, h: 1200, pitch: -40 } });
+O.baslik("point", "PointGraphics. Entity konumunda piksel boyutu sabit bir daire. Çok sayıda nesneyi (İHA, hedef, sensör) hafifçe göstermek için.");
+const e = viewer.entities.add({ name: "Nokta", position: O.konum(0, 0, 100), point: { pixelSize: 1, color: Cesium.Color.WHITE } });
+e.point.pixelSize = 20;
+const c = e.point;
+O.grup("PointGraphics");
+O.ayar(c, "show", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "pixelSize", "Property | number", "Piksel çap (varsayılan 1).", [["1 (varsayılan)", 1], ["8", 8], ["*20", 20], ["50", 50]]);
+O.ayar(c, "color", "Property | Color", "", O.renkler());
+O.ayar(c, "outlineWidth", "Property | number", "Dış halka kalınlığı (piksel).", [["*0", 0], ["3", 3], ["8", 8]]);
+O.ayar(c, "outlineColor", "Property | Color", "outlineWidth > 0 iken görünür.", [["*BLACK", Cesium.Color.BLACK], ["RED", Cesium.Color.RED]]);
+O.yukseklikRefAyar(c);
+O.ayar(c, "scaleByDistance", "Property | NearFarScalar", "Yakınlaşıp uzaklaşarak dene.", [["*undefined", undefined], ["1 km→2, 10 km→0.3", new Cesium.NearFarScalar(1000, 2, 10000, 0.3)]]);
+O.ayar(c, "translucencyByDistance", "Property | NearFarScalar", "", [["*undefined", undefined], ["1 km→1, 8 km→0", new Cesium.NearFarScalar(1000, 1, 8000, 0)]]);
+O.mesafeAyar(c);
+O.ayar(c, "disableDepthTestDistance", "Property | number", "Yerin altındaki noktayı da göster. Önce düğmeyle yerin altına al.", [["*undefined", undefined], ["POSITIVE_INFINITY", Number.POSITIVE_INFINITY]]);
+O.eylem("Yardımcı", "", "", [["Yerin 300 m altına al", () => { e.position = O.konum(0, 0, -300); }], ["Geri al", () => { e.position = O.konum(0, 0, 100); }]]);
+O.ayar(c, "splitDirection", "Property | SplitDirection", "Ekran ortadan bölünür; LEFT/RIGHT seçince nokta yalnızca o yarıda görünür.", O.enumSec(Cesium.SplitDirection, "NONE"), () => { viewer.scene.splitPosition = 0.5; });
