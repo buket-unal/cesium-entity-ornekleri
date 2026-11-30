@@ -1,20 +1,23 @@
 "use strict";
-// main branch: tüm örneklerin çıktığı ortak başlangıç sahnesi.
-const viewer = Ortak.olustur();
-Ortak.baslik(
-  "Başlangıç sahnesi",
-  "Bu ortak başlangıç branch'idir. Her Entity ConstructorOptions özelliği kendi branch'inde (cesium/<kullanici-adi>/<ozellik-adi>) bu sahnenin üzerine kurulur.",
-);
-
-const nokta = viewer.entities.add({
-  name: "Kocaeli Üniversitesi",
-  position: Ortak.konum(),
-  point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: { text: "Başlangıç", pixelOffset: new Cesium.Cartesian2(0, -24), font: "18px sans-serif" },
-});
-
-Ortak.grup("Kontrol");
-Ortak.eylem("Sahne", "", "Bir özelliğin örneğini görmek için o özelliğin branch'ine geç (git checkout).", [
-  ["Noktayı seç", () => { viewer.selectedEntity = nokta; }],
-  ["Konumu yaz", () => `Merkez: ${Ortak.derece(nokta.position.getValue(viewer.clock.currentTime))}`],
-]);
+// polylineVolume: bir 2B şekli çizgi boyunca süpürerek hacim (boru, tünel) oluşturur.
+const O = Ortak;
+const viewer = O.olustur({ kamera: { dLat: -0.02, h: 1800, pitch: -35 } });
+O.baslik("polylineVolume", "PolylineVolumeGraphics. 2B bir kesit şeklini (shape) çizgi boyunca süpürerek boru/tünel benzeri hacim üretir. Boru hattı, kablo, tünel görselleştirme için.");
+const daire = (r, n = 24) => Array.from({ length: n }, (_, i) => new Cesium.Cartesian2(r * Math.cos((i / n) * 2 * Math.PI), r * Math.sin((i / n) * 2 * Math.PI)));
+const yildiz = (r1, r2, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const r = i % 2 ? r2 : r1; const a = (i / (n * 2)) * 2 * Math.PI; return new Cesium.Cartesian2(r * Math.cos(a), r * Math.sin(a)); });
+const yol = O.konumlar([[-0.015, -0.004, 200], [-0.004, 0.005, 300], [0.006, -0.004, 200], [0.015, 0.004, 300]]);
+const e = viewer.entities.add({ name: "Boru", polylineVolume: { positions: yol, shape: daire(80), material: Cesium.Color.RED.withAlpha(0.6), outlineColor: Cesium.Color.BLACK } });
+const c = e.polylineVolume;
+O.grup("PolylineVolumeGraphics");
+O.ayar(c, "show", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "positions", "Property | Cartesian3[]", "Süpürme yolu.", [["*Zikzak", yol], ["Düz", O.konumlar([[-0.015, 0, 250], [0.015, 0, 250]])]]);
+O.ayar(c, "shape", "Property | Cartesian2[]", "Kesit şekli (metre, yerel 2B).", [["*Daire r=80", daire(80)], ["Kare 150×150", [new Cesium.Cartesian2(-75, -75), new Cesium.Cartesian2(75, -75), new Cesium.Cartesian2(75, 75), new Cesium.Cartesian2(-75, 75)]], ["Yıldız", yildiz(120, 50)]]);
+O.ayar(c, "cornerType", "Property | CornerType", "Dönüşlerdeki köşe biçimi.", O.enumSec(Cesium.CornerType, "ROUNDED"));
+O.ayar(c, "granularity", "Property | number", "Yol boyunca örnekleme aralığı.", [["*RADIANS_PER_DEGREE", Cesium.Math.RADIANS_PER_DEGREE], ["0.001 (kaba)", 0.001]]);
+O.ayar(c, "fill", "Property | boolean", "", O.evetHayir(true));
+O.ayar(c, "material", "MaterialProperty | Color", "", O.malzemeler("Color.RED (alfa 0.6)"));
+O.ayar(c, "outline", "Property | boolean", "", O.evetHayir(false));
+O.ayar(c, "outlineColor", "Property | Color", "", [["*BLACK", Cesium.Color.BLACK], ["YELLOW", Cesium.Color.YELLOW]]);
+O.ayar(c, "outlineWidth", "Property | number", "Çoğu tarayıcıda 1'den kalın çizilmez.", [["*1", 1], ["4", 4]]);
+O.golgeAyar(c);
+O.mesafeAyar(c);
