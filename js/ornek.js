@@ -1,20 +1,30 @@
 "use strict";
-// main branch: tüm örneklerin çıktığı ortak başlangıç sahnesi.
-const viewer = Ortak.olustur();
-Ortak.baslik(
-  "Başlangıç sahnesi",
-  "Bu ortak başlangıç branch'idir. Her Entity ConstructorOptions özelliği kendi branch'inde (cesium/<kullanici-adi>/<ozellik-adi>) bu sahnenin üzerine kurulur.",
-);
+// show: entity'nin ve çocuklarının görünürlüğü.
+const O = Ortak;
+const viewer = O.olustur();
+O.baslik("show", "boolean (varsayılan true). false olunca entity ve ona bağlı tüm çocuk entity'ler gizlenir. Entity koleksiyonda kalmaya devam eder.");
 
-const nokta = viewer.entities.add({
-  name: "Kocaeli Üniversitesi",
-  position: Ortak.konum(),
-  point: { pixelSize: 14, color: Cesium.Color.ORANGE, outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-  label: { text: "Başlangıç", pixelOffset: new Cesium.Cartesian2(0, -24), font: "18px sans-serif" },
+const filo = viewer.entities.add({
+  name: "Filo (ebeveyn)",
+  position: O.konum(0, 0.004, 100),
+  label: { text: "Filo", showBackground: true },
 });
+const renkler = [Cesium.Color.ORANGE, Cesium.Color.CYAN, Cesium.Color.LIME];
+const uyeler = renkler.map((renk, i) =>
+  viewer.entities.add({
+    parent: filo,
+    name: `İHA-${i + 1}`,
+    position: O.konum((i - 1) * 0.006, 0, 100),
+    box: { dimensions: new Cesium.Cartesian3(200, 200, 200), material: renk },
+    label: { text: `İHA-${i + 1}`, pixelOffset: new Cesium.Cartesian2(0, -40) },
+  }),
+);
+O.izle("filo.show", () => filo.show);
+uyeler.forEach((u, i) => O.izle(`İHA-${i + 1} show / isShowing`, () => `${u.show} / ${u.isShowing}`));
 
-Ortak.grup("Kontrol");
-Ortak.eylem("Sahne", "", "Bir özelliğin örneğini görmek için o özelliğin branch'ine geç (git checkout).", [
-  ["Noktayı seç", () => { viewer.selectedEntity = nokta; }],
-  ["Konumu yaz", () => `Merkez: ${Ortak.derece(nokta.position.getValue(viewer.clock.currentTime))}`],
+O.grup("show");
+O.ayar(filo, "show", "boolean", "Ebeveyni gizlemek tüm çocukları da gizler; çocukların kendi show değeri true kalır ama isShowing false olur.", O.evetHayir(true));
+O.ayar(uyeler[1], "show", "boolean", "Yalnızca İHA-2'yi gizle/göster.", O.evetHayir(true));
+O.eylem("Kontrol", "", "Gizli entity hâlâ koleksiyonda mı?", [
+  ["Koleksiyonu say", () => `entities.values.length = ${viewer.entities.values.length}`],
 ]);
