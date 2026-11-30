@@ -1,61 +1,57 @@
-# CesiumJS Entity ConstructorOptions incelemesi
+# `label`
 
-[Entity.ConstructorOptions](https://cesium.com/learn/cesiumjs/ref-doc/Entity.html#.ConstructorOptions) içindeki 28 özelliğin her biri ayrı bir branch'te, çalışan bir CesiumJS örneğiyle incelendi. Grafik türlerinde (billboard, box, polyline...) o türün kendi ConstructorOptions'larındaki seçeneklerin tamamı denendi. Görsel etkisi olmayan özellikler (id, availability, parent, properties...) panel ve konsol çıktısıyla gösterildi.
+**Branch:** `cesium/buket-unal/label` · Entity.ConstructorOptions özelliği
 
-CesiumJS sürümü: 1.147.0 (jsDelivr CDN). Cesium ion token'ı gerekmez.
+## Açıklama
 
-## Branch'ler
+LabelGraphics. Entity konumunda ekrana dönük metin. İsim, durum, telemetri gibi bilgileri sahne üstünde göstermek için.
 
-Hepsi bu `main` branch'inden açıldı ve `cesium/buket-unal/<ozellik-adi>` biçiminde adlandırıldı. Her branch'in README'sinde açıklama, çalıştırma adımları, denenen değerler ve sonuç var.
+Kaynak: [LabelGraphics.ConstructorOptions](https://cesium.com/learn/cesiumjs/ref-doc/LabelGraphics.html#.ConstructorOptions). Bu branch'te oradaki seçeneklerin tamamı denendi.
 
-| Özellik | Kısaca |
-|---|---|
-| [`id`](../../tree/cesium/buket-unal/id) | Entity'nin koleksiyon içindeki benzersiz kimliği (string). |
-| [`name`](../../tree/cesium/buket-unal/name) | Kullanıcıya gösterilen okunabilir ad (string). |
-| [`availability`](../../tree/cesium/buket-unal/availability) | TimeIntervalCollection. |
-| [`show`](../../tree/cesium/buket-unal/show) | boolean (varsayılan true). |
-| [`trackingReferenceFrame`](../../tree/cesium/buket-unal/trackingReferenceFrame) | TrackingReferenceFrame (varsayılan AUTODETECT). |
-| [`description`](../../tree/cesium/buket-unal/description) | Property \| string. |
-| [`position`](../../tree/cesium/buket-unal/position) | PositionProperty \| Cartesian3 \| CallbackPositionProperty. |
-| [`orientation`](../../tree/cesium/buket-unal/orientation) | Property \| Quaternion. |
-| [`viewFrom`](../../tree/cesium/buket-unal/viewFrom) | Property \| Cartesian3. |
-| [`parent`](../../tree/cesium/buket-unal/parent) | Entity. |
-| [`billboard`](../../tree/cesium/buket-unal/billboard) | BillboardGraphics. |
-| [`box`](../../tree/cesium/buket-unal/box) | BoxGraphics. |
-| [`corridor`](../../tree/cesium/buket-unal/corridor) | CorridorGraphics. |
-| [`cylinder`](../../tree/cesium/buket-unal/cylinder) | CylinderGraphics. |
-| [`ellipse`](../../tree/cesium/buket-unal/ellipse) | EllipseGraphics. |
-| [`ellipsoid`](../../tree/cesium/buket-unal/ellipsoid) | EllipsoidGraphics. |
-| [`label`](../../tree/cesium/buket-unal/label) | LabelGraphics. |
-| [`model`](../../tree/cesium/buket-unal/model) | ModelGraphics. |
-| [`tileset`](../../tree/cesium/buket-unal/tileset) | Cesium3DTilesetGraphics. |
-| [`path`](../../tree/cesium/buket-unal/path) | PathGraphics. |
-| [`plane`](../../tree/cesium/buket-unal/plane) | PlaneGraphics. |
-| [`point`](../../tree/cesium/buket-unal/point) | PointGraphics. |
-| [`polygon`](../../tree/cesium/buket-unal/polygon) | PolygonGraphics. |
-| [`polyline`](../../tree/cesium/buket-unal/polyline) | PolylineGraphics. |
-| [`properties`](../../tree/cesium/buket-unal/properties) | PropertyBag \| Object. |
-| [`polylineVolume`](../../tree/cesium/buket-unal/polylineVolume) | PolylineVolumeGraphics. |
-| [`rectangle`](../../tree/cesium/buket-unal/rectangle) | RectangleGraphics. |
-| [`wall`](../../tree/cesium/buket-unal/wall) | WallGraphics. |
+## Ne zaman kullanılır
+
+Nesnenin adını, durumunu ya da telemetrisini sahnede yazı olarak göstermek için.
 
 ## Çalıştırma
 
 ```bash
-git checkout cesium/buket-unal/polyline   # istediğin özellik
+git clone https://github.com/buket-unal/cesium-entity-ornekleri.git
+cd cesium-entity-ornekleri
+git checkout cesium/buket-unal/label
 python3 -m http.server 8000
 ```
 
-Ardından `http://localhost:8000`. `main` branch'i yalnızca ortak başlangıç sahnesini gösterir.
+Tarayıcıda `http://localhost:8000` adresini aç. Sağdaki panelden değerleri değiştir; her değişiklik alttaki **Çıktı** listesine ve tarayıcı konsoluna yazılır. Cesium ion hesabı ya da token gerekmez (harita OpenStreetMap'ten gelir). Sayfa `file://` ile açılırsa model ve tileset yüklenmez, bu yüzden yerel sunucu gerekir.
 
-## Yapı
+## Denenen değerler ve sonuçlar
 
-```
-index.html       sayfa iskeleti (Cesium CDN'den yüklenir)
-css/stil.css     panel görünümü
-js/ortak.js      tüm örneklerin kullandığı yardımcılar (viewer, panel, hazır değer listeleri)
-js/ornek.js      her branch'te o özelliğin örneği
-veri/            örnek model (Cesium_Air.glb), 3D Tiles verisi, resim
-```
+| Seçenek | Tür | Denenen değerler | Gözlenen etki |
+|---|---|---|---|
+| `show` | Property \| boolean | true (varsayılan) · false | false olunca bu grafik çizilmez; entity koleksiyonda ve diğer grafikleri yerinde kalır. |
+| `text` | Property \| string | 'KOUSTECH İHA-1' · Çok satırlı · CallbackProperty (saat) | \n ile çok satır yazılabilir. |
+| `font` | Property \| string | 30px sans-serif (varsayılan) · bold 18px monospace · italic 44px serif | CSS font yazımı. |
+| `style` | Property \| LabelStyle | FILL (varsayılan) · OUTLINE · FILL_AND_OUTLINE | Dolgu, dış çizgi ya da ikisi. |
+| `fillColor` | Property \| Color | WHITE (varsayılan) · BLACK · RED · YELLOW (alfa 0.5) · CYAN | Metnin dolgu rengi. |
+| `outlineColor` | Property \| Color | BLACK · RED | style FILL_AND_OUTLINE / OUTLINE iken görünür. |
+| `outlineWidth` | Property \| number | 1 · 4 | Kenar çizgisinin piksel kalınlığı. Çoğu tarayıcıda 1'den kalın çizilmez. |
+| `scale` | Property \| number | 0.5 · 1 · 2 | Boyut çarpanı. |
+| `showBackground` | Property \| boolean | true · false (varsayılan) | Metnin arkasına kutu çizer. |
+| `backgroundColor` | Property \| Color | (0.165, 0.165, 0.165, 0.8) varsayılan · BLUE | showBackground true iken. |
+| `backgroundPadding` | Property \| Cartesian2 | (7, 5) · (20, 15) | Piksel iç boşluk. |
+| `horizontalOrigin` | Property \| HorizontalOrigin | CENTER (varsayılan) · LEFT · RIGHT | Kırmızı nokta konumdur. |
+| `verticalOrigin` | Property \| VerticalOrigin | CENTER (varsayılan) · BOTTOM · BASELINE · TOP | Resmin/metnin hangi dikey kenarının konuma denk geleceği (TOP, CENTER, BASELINE, BOTTOM). |
+| `pixelOffset` | Property \| Cartesian2 | (0,0) · (0, -40) · (80, 0) | Ekran pikseli cinsinden kaydırma (x sağa, y aşağı). |
+| `eyeOffset` | Property \| Cartesian3 | (0,0,0) · (0,0,-500) | Göz koordinatlarında metre ofset; z negatif olunca kameraya yaklaşır. |
+| `heightReference` | Property \| HeightReference | NONE (varsayılan) · CLAMP_TO_GROUND · RELATIVE_TO_GROUND · CLAMP_TO_TERRAIN · RELATIVE_TO_TERRAIN · CLAMP_TO_3D_TILE · RELATIVE_TO_3D_TILE | Yüksekliğin neye göre yorumlanacağı. NONE: elipsoide göre mutlak; CLAMP_TO_*: zemine yapıştır; RELATIVE_TO_*: zeminden itibaren ölç. |
+| `scaleByDistance` | Property \| NearFarScalar | undefined · 1 km→1.5, 10 km→0.3 | Yakınlaşıp uzaklaşarak dene. |
+| `translucencyByDistance` | Property \| NearFarScalar | undefined · 1 km→1, 8 km→0 | Uzaklaştıkça saydamlaşır (NearFarScalar). |
+| `pixelOffsetScaleByDistance` | Property \| NearFarScalar | undefined · 1 km→1, 8 km→0 | Önce pixelOffset'e değer ver. |
+| `distanceDisplayCondition` | Property \| DistanceDisplayCondition | undefined (varsayılan: her mesafede) · 0–2 km (yakınlaşınca görünür) · 0–20 km · 5–50 km (uzaklaşınca görünür) | Kameranın nesneye uzaklığı bu aralıktaysa nesne çizilir. Fare tekerleğiyle yakınlaşıp uzaklaşarak dene. |
+| `disableDepthTestDistance` | Property \| number | undefined · POSITIVE_INFINITY | Etiketin yerin altında da görünmesi için. Önce aşağıdaki düğmeyle yerin altına al. |
+| `Yardımcı` | - | Konumu yerin 300 m altına al · Konumu geri al | Değer değiştirildi; etkisi sahnede doğrudan görülür. |
 
-Örnek veriler CesiumGS/cesium deposundan alınmıştır (Apache 2.0).
+## Sonuç
+
+LabelGraphics'in tüm ConstructorOptions seçenekleri panelden tek tek değiştirildi ve yukarıdaki tablodaki etkiler gözlendi. Görsel seçenekler (boyut, renk, malzeme, yükseklik) sahneyi anında değiştirdi; mesafeye bağlı seçenekler (distanceDisplayCondition, *ByDistance) yalnızca kamera yakınlaşıp uzaklaşınca fark edildi; outlineWidth gibi bazı seçenekler WebGL kısıtı nedeniyle çoğu tarayıcıda görünür fark üretmedi.
+
+Dosyalar: `js/ornek.js` (bu özelliğin örneği), `js/ortak.js` ve `css/stil.css` (main'den gelen ortak altyapı).
